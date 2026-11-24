@@ -1,19 +1,19 @@
-import ProductsTable from '@/app/(internal)/admin/products/ProductsTable';
+import FinanceTable from './FinanceTable';
 import { Center, Container, Heading } from '@chakra-ui/react';
 
 export const metadata = {
-  title: 'Products - Spero',
+  title: 'Finance - Spero',
 };
 
-export default async function Page() {
+export default function Page() {
   return (
-    <Container maxWidth="wide">
+    <Container maxWidth={1200}>
       <Center p={10}>
         <Heading as="h1" size="2xl">
-          Products
+          Finance
         </Heading>
       </Center>
-      <ProductsTable />
+      <FinanceTable />
     </Container>
   );
 }
