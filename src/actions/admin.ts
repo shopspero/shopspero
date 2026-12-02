@@ -49,8 +49,6 @@ export interface ExecOverview {
   totalStock: number;
 }
 
-// Exec-only aggregate stats. Returns null for anyone without the exec permission,
-// so the exec dashboard page has nothing to render for a general user.
 export async function getExecOverview(): Promise<ExecOverview | null> {
   const session = await auth();
   if (!hasPermission(session, 'exec')) {
@@ -90,9 +88,6 @@ export async function deleteProduct(productId: string) {
   return libDeleteProduct(productId);
 }
 
-// Unified, cross-drop order log for the admin Finance tab (and the
-// Dashboards tab's aggregate totals). Backed by MongoDB — see
-// src/lib/dropRecords.ts and scripts/import-drop-records.mjs.
 export async function getDropRecords(): Promise<DropRecord[]> {
   const session = await auth();
   if (!hasPermission(session, 'general')) {
@@ -147,7 +142,6 @@ export async function manuallyLogOrder(
     return { status: 'error' };
   }
 
-  // Reserve inventory and get priceId
   const { status: inventoryStatus } = await reserveInventory(order.product_id);
   if (inventoryStatus === 'out of stock') {
     return { status: 'out of stock' };
@@ -155,7 +149,6 @@ export async function manuallyLogOrder(
     return { status: 'error' };
   }
 
-  // Record order
   let dbOrder = { ...order };
   dbOrder.created = Date.now() / 1000;
   dbOrder.payment_status = 'unpaid';

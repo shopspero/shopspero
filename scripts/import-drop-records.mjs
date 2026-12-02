@@ -1,31 +1,11 @@
-// One-time (repeatable) import: reads the "Fall 2026 Financials Spero"
-// Google Sheet — exported to .xlsx so every tab comes along in one file —
-// and loads it into MongoDB's `dropRecords` collection, which the admin
-// Data tab (src/app/(internal)/admin/data) reads from.
-//
-// To get the .xlsx: open the sheet in Google Sheets > File > Download >
-// Microsoft Excel (.xlsx), then run:
-//   node --env-file=.env.local scripts/import-drop-records.mjs path/to/file.xlsx
-//
-// Requires MONGODB_URI (and optionally MONGODB_DB) in the environment.
-//
-// NOTE: this REPLACES the entire `dropRecords` collection on every run
-// (deleteMany then insertMany) — it's a one-way sync from the sheet, not a
-// merge. Any edits made directly in MongoDB will be wiped on the next import.
-//
-// Only the per-drop order-log tabs are imported. The "2025" and "2026" tabs
-// are excluded — they're just a combined view of the same rows that already
-// live in the per-drop tabs (Justified/2BWY/Surpassing/Calling and
-// Lux Aeterna/Miscellaneous 2026, respectively), so importing them too would
-// double-count every order. "Operation Costs 2025" is a cost-ledger-by-vendor
-// sheet, not a line-item order log, so it's excluded too.
+// Replaces the entire dropRecords collection on every run (not a merge —
+// direct MongoDB edits are wiped on next import). The combined "2025"/"2026"
+// tabs and "Operation Costs 2025" are excluded to avoid double-counting
+// orders already in the per-drop tabs.
 
 import ExcelJS from 'exceljs';
 import { MongoClient } from 'mongodb';
 
-// Each sheet's real columns, left to right, starting right after its header
-// row. Extra columns to the right (stats boxes, sell-through %, stock
-// counts, etc., often crammed into the same rows) are ignored.
 const SHEET_DEFS = [
   { drop: 'Justified', sheet: 'Justified', headerRow: 1,
     columns: ['date', 'item', 'revenue', 'shipping', 'who'] },
@@ -45,9 +25,6 @@ const SHEET_DEFS = [
     columns: ['revenue', 'cost', 'who', 'fulfilled', 'paidTo', 'size', 'inBank', 'fulfilledBy', 'notes'] },
   { drop: 'Forever.', sheet: 'Forever.', headerRow: 2,
     columns: ['revenue', 'cost', 'who', 'fulfilled', 'paidTo', 'size', 'inBank', 'fulfilledBy', 'notes'] },
-  // No Shipping column, and some multi-item orders only fill in Date/Price/
-  // Fulfilled?/Paid To on the first item's row, leaving them blank on the
-  // continuation rows for the other items in that same order.
   { drop: 'Stickers', sheet: 'Stickers', headerRow: 3,
     columns: ['date', 'item', 'revenue', 'who', 'fulfilled', 'paidTo', 'notes'] },
   { drop: 'Miscellaneous 2025', sheet: 'Miscellaneous 2025', headerRow: 1,
@@ -60,10 +37,10 @@ function cellValue(cell) {
   let v = cell.value;
   if (v && typeof v === 'object') {
     if (v instanceof Date) return v;
-    if ('result' in v) return v.result; // formula / sharedFormula
+    if ('result' in v) return v.result;
     if ('richText' in v) return v.richText.map((t) => t.text).join('');
-    if ('text' in v) return v.text; // hyperlink etc.
-    return null; // unresolved formula with no cached result, or unknown shape
+    if ('text' in v) return v.text;
+    return null;
   }
   return v;
 }
@@ -91,11 +68,7 @@ function parseYesNo(raw) {
   return undefined;
 }
 
-// The "in bank" column is usually yes/no, but a few rows have stray text in
-// it instead (e.g. a literal "In bank" label, or a one-off note like "Free
-// stickers throw in"). Any non-empty value there means "yes" in practice;
-// anything that isn't literally yes/no/"in bank" gets kept as a note instead
-// of silently dropped.
+// Stray non-yes/no text (e.g. "Free stickers throw in") still means "yes" — kept as a note instead of dropped.
 function parseInBank(raw) {
   if (typeof raw !== 'string') return { inBank: undefined };
   const trimmed = raw.trim();
@@ -138,8 +111,7 @@ function extractSheet(workbook, def) {
       raw[name] = cellValue(row.getCell(i + 1));
     });
 
-    // Skip blank padding rows and the sheet's own "Total" row (its Revenue
-    // cell is a real formula total, not an order).
+    // Skip blank rows and the sheet's own "Total" row.
     if (requireField === 'item') {
       const item = typeof raw.item === 'string' ? raw.item.trim() : '';
       if (!item || item.toLowerCase() === 'total') continue;
@@ -174,7 +146,6 @@ function extractSheet(workbook, def) {
     }
     if (notesParts.length) record.notes = notesParts.join('; ');
 
-    // Drop undefined keys so Mongo docs stay clean.
     Object.keys(record).forEach((k) => record[k] === undefined && delete record[k]);
     records.push(record);
   }

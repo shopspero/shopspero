@@ -31,8 +31,7 @@ function YesNo({ value }: { value: boolean | undefined }) {
   return <>{value ? 'Yes' : 'No'}</>;
 }
 
-// Newest first; records with no date (e.g. Heirs/Born Again/Forever. have no
-// Date column in the sheet) sort to the bottom regardless of direction.
+// Records with no date sort to the bottom regardless of direction.
 function byDateDesc(a: DropRecord, b: DropRecord): number {
   if (!a.date && !b.date) return 0;
   if (!a.date) return 1;
@@ -40,11 +39,6 @@ function byDateDesc(a: DropRecord, b: DropRecord): number {
   return b.date.localeCompare(a.date);
 }
 
-// Everything from every drop in the Fall 2026 Financials sheet, one row per
-// order — same shape as the "Heirs" tab (revenue, cost, who, fulfilled?,
-// paid to, size, in bank, notes), filterable by drop. Reads from MongoDB via
-// getDropRecords(). See src/app/(internal)/admin/page.tsx (Dashboards) for
-// the aggregate totals.
 export default function FinanceTable() {
   const [records, setRecords] = useState<DropRecord[]>();
   const [selectedDrop, setSelectedDrop] = useState('');

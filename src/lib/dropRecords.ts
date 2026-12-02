@@ -1,13 +1,7 @@
 import { getDb } from './mongodb';
 import { logger } from './discordLogger';
 
-// One line item from a drop's order log (same shape across drops, modeled on
-// the "Heirs" sheet in the Fall 2026 Financials Google Sheet: revenue, cost,
-// who, fulfilled?, paid to, size, in bank, notes — plus `drop` and `date`
-// since most other drop sheets also carry those).
-//
-// Populated by scripts/import-drop-records.mjs from the Google Sheet into the
-// `dropRecords` collection — see that script for the sheet -> field mapping.
+// Populated by scripts/import-drop-records.mjs from the Google Sheet.
 export interface DropRecord {
   id: string;
   drop: string;

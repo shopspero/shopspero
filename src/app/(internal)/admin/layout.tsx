@@ -12,9 +12,7 @@ interface NavLink {
   permission?: Permission;
 }
 
-// Old dashboard tabs (Finances, Drop Orders, Online Orders, Exec) are archived
-// in src/archive/admin. The admin section is just Dashboards + Finance for now,
-// both backed by MongoDB (which isn't populated yet).
+// Old tabs (Finances, Drop Orders, Online Orders, Exec) are archived in src/archive/admin.
 const allNavLinks: NavLink[] = [
   { title: 'DASHBOARDS', href: '/admin' },
   { title: 'FINANCE', href: '/admin/finance', permission: 'general' },

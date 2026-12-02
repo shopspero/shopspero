@@ -36,10 +36,6 @@ function profitColor(value: number): string | undefined {
   return undefined;
 }
 
-// Dashboards tab: one drop filter scoping both the aggregate stat tiles and
-// the money-over-time chart below it, so the numbers always agree. Reads
-// from the same MongoDB-backed records as the Finance tab
-// (src/app/(internal)/admin/finance).
 export default function DashboardView() {
   const [records, setRecords] = useState<DropRecord[]>();
   const [selectedDrop, setSelectedDrop] = useState('');
@@ -71,10 +67,7 @@ export default function DashboardView() {
   );
   const profit = totals.revenue - totals.cost;
 
-  // Sell-through rate = units sold / units produced. Only computable for
-  // drops with a known production total (see dropInventory.ts) — "All
-  // drops" aggregates sold/total across just those drops, not every drop,
-  // so it isn't silently wrong for the ones with no known total.
+  // "All drops" aggregates only over drops with a known total (dropInventory.ts), not every drop.
   const sellThrough = useMemo(() => {
     const all = records ?? [];
     const dropsToConsider = selectedDrop ? [selectedDrop] : Object.keys(DROP_TOTAL_UNITS);

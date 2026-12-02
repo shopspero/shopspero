@@ -4,11 +4,6 @@ import { Box, HStack, Text } from '@chakra-ui/react';
 import { useMemo, useRef, useState } from 'react';
 import type { DropRecord } from '@/lib/dropRecords';
 
-// Categorical slots 1/2/3 from the validated default palette (see the
-// dataviz skill's references/palette.md) — blue, orange, aqua. Revenue,
-// cost, and profit are three parallel series of the same kind (money), not a
-// good/bad status, so they take fixed categorical identity slots rather than
-// status colors.
 const SERIES = {
   revenue: { label: 'Revenue', color: '#2a78d6' },
   cost: { label: 'Cost', color: '#eb6834' },
@@ -45,8 +40,6 @@ interface Point {
   profit: number;
 }
 
-// "Nice" round tick step (1/2/2.5/5/10 × a power of ten), so axis labels read
-// as clean numbers rather than raw division remainders.
 function niceTicks(min: number, max: number, count: number): number[] {
   if (min === max) return [min];
   const range = max - min;
@@ -64,11 +57,7 @@ function niceTicks(min: number, max: number, count: number): number[] {
   return ticks;
 }
 
-// Cumulative revenue/cost/profit over time, one point per day that has at
-// least one dated order. Records without a date (Heirs/Born Again/Forever.
-// have no Date column in the sheet) can't be placed on a timeline, so
-// they're summed separately and reported in the caption instead of silently
-// dropped.
+// Records without a date (Heirs/Born Again/Forever. have no Date column) can't be plotted, so they're counted separately instead of dropped silently.
 function buildSeries(records: DropRecord[]): { points: Point[]; undatedCount: number } {
   const byDay = new Map<number, { revenue: number; cost: number }>();
   let undatedCount = 0;
@@ -187,7 +176,6 @@ export default function MoneyOverTimeChart({ records }: { records: DropRecord[] 
           onPointerMove={handleMove}
           onPointerLeave={() => setHoverIndex(null)}
         >
-          {/* gridlines + y-axis labels */}
           {yTicks.map((t) => (
             <g key={t}>
               <line
@@ -211,7 +199,6 @@ export default function MoneyOverTimeChart({ records }: { records: DropRecord[] 
             </g>
           ))}
 
-          {/* x-axis endpoints */}
           <text x={MARGIN.left} y={HEIGHT - 6} fontSize={11} fill={TEXT_MUTED}>
             {dateFmt.format(points[0].t)}
           </text>
@@ -225,7 +212,6 @@ export default function MoneyOverTimeChart({ records }: { records: DropRecord[] 
             {dateFmt.format(last.t)}
           </text>
 
-          {/* series lines */}
           {(Object.keys(SERIES) as Array<keyof typeof SERIES>).map((key) => (
             <path
               key={key}
@@ -238,7 +224,6 @@ export default function MoneyOverTimeChart({ records }: { records: DropRecord[] 
             />
           ))}
 
-          {/* end markers + direct end-labels */}
           {(Object.keys(SERIES) as Array<keyof typeof SERIES>).map((key) => (
             <g key={key}>
               <circle
@@ -262,7 +247,6 @@ export default function MoneyOverTimeChart({ records }: { records: DropRecord[] 
             </g>
           ))}
 
-          {/* hover crosshair */}
           {hovered && (
             <g>
               <line
