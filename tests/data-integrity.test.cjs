@@ -4,10 +4,10 @@ const load = require('./load-typescript.cjs');
 const logger = { error() {} };
 
 function sheets(get) {
-  return load('src/lib/sheets.ts', {
+  return load('src/archive/admin/finances/lib/sheets.ts', {
     googleapis: { google: { auth: { GoogleAuth: class {} }, sheets: () => ({ spreadsheets: { values: { get } } }) } },
     'next/cache': { unstable_cache: (fetch) => fetch },
-    './discordLogger': { logger },
+    '@/lib/discordLogger': { logger },
   });
 }
 
@@ -46,7 +46,7 @@ test('Sheet currency parsing preserves zero and negatives without inventing valu
 
 test('pagination sorts newest first and clamps invalid and out-of-range pages', async () => {
   const orders = [{ date: '2026-01-01', buyer: 'Older' }, { date: '2026-02-01', buyer: 'Newer' }, { buyer: 'Undated' }];
-  const { getPaginatedOrders } = load('src/lib/finances.ts', { './sheets': { getOrdersSheet: async () => orders } });
+  const { getPaginatedOrders } = load('src/archive/admin/finances/lib/finances.ts', { './sheets': { getOrdersSheet: async () => orders } });
   assert.equal((await getPaginatedOrders(1, 2)).orders[0].buyer, 'Newer');
   const last = await getPaginatedOrders(999, 2);
   assert.equal(last.page, 2);
@@ -60,7 +60,7 @@ test('pagination sorts newest first and clamps invalid and out-of-range pages', 
 });
 
 test('empty order pagination always has a valid first page', async () => {
-  const { getPaginatedOrders } = load('src/lib/finances.ts', { './sheets': { getOrdersSheet: async () => [] } });
+  const { getPaginatedOrders } = load('src/archive/admin/finances/lib/finances.ts', { './sheets': { getOrdersSheet: async () => [] } });
   assert.deepEqual(await getPaginatedOrders(999, 20), { orders: [], total: 0, page: 1, pageSize: 20 });
 });
 

@@ -1,19 +1,19 @@
-import OrdersTable from '@/app/(internal)/admin/orders/OrdersTable';
 import { Center, Container, Heading } from '@chakra-ui/react';
+import LogForm from './LogForm';
 
 export const metadata = {
-  title: 'Orders - Spero',
+  title: 'Log Order - Spero',
 };
 
 export default function Page() {
   return (
-    <Container maxWidth="wide">
+    <Container maxWidth={900}>
       <Center p={10}>
         <Heading as="h1" size="2xl">
-          Orders
+          Log Order
         </Heading>
       </Center>
-      <OrdersTable />
+      <LogForm />
     </Container>
   );
 }
