@@ -4,14 +4,14 @@ const load = require('./load-typescript.cjs');
 const { hasPermission } = load('src/lib/permissions.ts');
 
 for (const [file, service] of [
-  ['src/app/api/finances/dashboard/route.ts', 'getFinancesDashboard'],
-  ['src/app/api/finances/orders/route.ts', 'getPaginatedOrders'],
+  ['src/archive/admin/finances/api/dashboard/route.ts', 'getFinancesDashboard'],
+  ['src/archive/admin/finances/api/orders/route.ts', 'getPaginatedOrders'],
 ]) {
   function route(permissions, read) {
     return load(file, {
       '@/lib/auth': { auth: async () => permissions === null ? null : { user: { permissions } } },
       '@/lib/permissions': { hasPermission },
-      '@/lib/finances': { [service]: read },
+      '../../lib/finances': { [service]: read },
       '@/lib/discordLogger': { logger: { error() {} } },
       'next/server': { NextResponse: Response },
     });
