@@ -16,6 +16,7 @@ interface NavLink {
 const allNavLinks: NavLink[] = [
   { title: 'DASHBOARDS', href: '/admin' },
   { title: 'FINANCE', href: '/admin/finance', permission: 'general' },
+  { title: 'NEW ORDER', href: '/admin/new-order', permission: 'general' },
 ];
 const signOutLink: NavLink = { title: 'SIGN OUT', href: '/admin/sign-out' };
 

@@ -35,6 +35,19 @@ interface DropRecordDoc {
   notes?: string;
 }
 
+export type NewDropRecord = Omit<DropRecord, 'id'>;
+
+export async function addDropRecord(record: NewDropRecord): Promise<boolean> {
+  try {
+    const db = await getDb();
+    await db.collection<DropRecordDoc>('dropRecords').insertOne(record);
+    return true;
+  } catch (e) {
+    logger.error(`addDropRecord() failed: ${e}`);
+    return false;
+  }
+}
+
 export async function getDropRecords(): Promise<DropRecord[]> {
   try {
     const db = await getDb();
