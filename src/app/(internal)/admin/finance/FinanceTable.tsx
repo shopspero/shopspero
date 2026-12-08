@@ -2,13 +2,16 @@
 
 import {
   Box,
+  Button,
   Center,
+  HStack,
   Select,
   Spinner,
   Table,
   TableContainer,
   Tbody,
   Td,
+  Text,
   Th,
   Thead,
   Tr,
@@ -16,6 +19,8 @@ import {
 import { useEffect, useMemo, useState } from 'react';
 import { getDropRecords } from '@/actions/admin';
 import type { DropRecord } from '@/lib/dropRecords';
+
+const PAGE_SIZE = 20;
 
 const currency = new Intl.NumberFormat('en-US', {
   style: 'currency',
@@ -42,6 +47,7 @@ function byDateDesc(a: DropRecord, b: DropRecord): number {
 export default function FinanceTable() {
   const [records, setRecords] = useState<DropRecord[]>();
   const [selectedDrop, setSelectedDrop] = useState('');
+  const [page, setPage] = useState(1);
 
   useEffect(() => {
     getDropRecords().then(setRecords);
@@ -60,6 +66,13 @@ export default function FinanceTable() {
     [records, selectedDrop]
   );
 
+  const totalPages = Math.max(1, Math.ceil(sorted.length / PAGE_SIZE));
+  const currentPage = Math.min(page, totalPages);
+  const paginated = sorted.slice(
+    (currentPage - 1) * PAGE_SIZE,
+    currentPage * PAGE_SIZE
+  );
+
   if (!records) {
     return (
       <Center p={10}>
@@ -75,7 +88,10 @@ export default function FinanceTable() {
         mb={6}
         placeholder="All drops"
         value={selectedDrop}
-        onChange={(e) => setSelectedDrop(e.target.value)}
+        onChange={(e) => {
+          setSelectedDrop(e.target.value);
+          setPage(1);
+        }}
       >
         {drops.map((drop) => (
           <option key={drop} value={drop}>
@@ -104,7 +120,7 @@ export default function FinanceTable() {
             </Tr>
           </Thead>
           <Tbody>
-            {sorted.map((r) => (
+            {paginated.map((r) => (
               <Tr key={r.id}>
                 <Td fontWeight="bold">{r.drop}</Td>
                 <Td>{r.date ?? '—'}</Td>
@@ -128,6 +144,24 @@ export default function FinanceTable() {
           </Tbody>
         </Table>
       </TableContainer>
+
+      <HStack justify="center" mt={6} gap={4}>
+        <Button
+          onClick={() => setPage((p) => Math.max(1, p - 1))}
+          isDisabled={currentPage <= 1}
+        >
+          Previous
+        </Button>
+        <Text>
+          Page {currentPage} of {totalPages}
+        </Text>
+        <Button
+          onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+          isDisabled={currentPage >= totalPages}
+        >
+          Next
+        </Button>
+      </HStack>
     </Box>
   );
 }

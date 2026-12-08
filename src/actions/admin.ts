@@ -20,7 +20,9 @@ import {
 } from '@/lib/product';
 import {
   DropRecord,
+  NewDropRecord,
   getDropRecords as libGetDropRecords,
+  addDropRecord as libAddDropRecord,
 } from '@/lib/dropRecords';
 
 export interface UserProfile {
@@ -94,6 +96,14 @@ export async function getDropRecords(): Promise<DropRecord[]> {
     return [];
   }
   return libGetDropRecords();
+}
+
+export async function addDropRecord(record: NewDropRecord): Promise<boolean> {
+  const session = await auth();
+  if (!hasPermission(session, 'general') || !record.drop.trim()) {
+    return false;
+  }
+  return libAddDropRecord(record);
 }
 
 export async function getOrders() {

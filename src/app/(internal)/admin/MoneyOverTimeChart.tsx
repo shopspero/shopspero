@@ -6,8 +6,6 @@ import type { DropRecord } from '@/lib/dropRecords';
 
 const SERIES = {
   revenue: { label: 'Revenue', color: '#2a78d6' },
-  cost: { label: 'Cost', color: '#eb6834' },
-  profit: { label: 'Profit', color: '#1baf7a' },
 } as const;
 
 const TEXT_PRIMARY = '#0b0b0b';
@@ -36,8 +34,6 @@ const dateFmt = new Intl.DateTimeFormat('en-US', {
 interface Point {
   t: number; // day timestamp (UTC midnight)
   revenue: number;
-  cost: number;
-  profit: number;
 }
 
 function niceTicks(min: number, max: number, count: number): number[] {
@@ -59,7 +55,7 @@ function niceTicks(min: number, max: number, count: number): number[] {
 
 // Records without a date (Heirs/Born Again/Forever. have no Date column) can't be plotted, so they're counted separately instead of dropped silently.
 function buildSeries(records: DropRecord[]): { points: Point[]; undatedCount: number } {
-  const byDay = new Map<number, { revenue: number; cost: number }>();
+  const byDay = new Map<number, number>();
   let undatedCount = 0;
 
   for (const r of records) {
@@ -72,19 +68,15 @@ function buildSeries(records: DropRecord[]): { points: Point[]; undatedCount: nu
       undatedCount += 1;
       continue;
     }
-    const day = byDay.get(t) ?? { revenue: 0, cost: 0 };
-    day.revenue += r.revenue ?? 0;
-    day.cost += r.cost ?? 0;
-    byDay.set(t, day);
+    const revenue = byDay.get(t) ?? 0;
+    byDay.set(t, revenue + (r.revenue ?? 0) + (r.cost ?? 0));
   }
 
   const days = Array.from(byDay.entries()).sort((a, b) => a[0] - b[0]);
   let cumRevenue = 0;
-  let cumCost = 0;
-  const points: Point[] = days.map(([t, day]) => {
-    cumRevenue += day.revenue;
-    cumCost += day.cost;
-    return { t, revenue: cumRevenue, cost: cumCost, profit: cumRevenue - cumCost };
+  const points: Point[] = days.map(([t, revenue]) => {
+    cumRevenue += revenue;
+    return { t, revenue: cumRevenue };
   });
 
   return { points, undatedCount };
@@ -106,7 +98,7 @@ export default function MoneyOverTimeChart({ records }: { records: DropRecord[] 
     if (points.length === 0) return null;
     const minT = points[0].t;
     const maxT = points[points.length - 1].t;
-    const allValues = points.flatMap((p) => [p.revenue, p.cost, p.profit]);
+    const allValues = points.map((p) => p.revenue);
     const minVRaw = Math.min(0, ...allValues);
     const maxVRaw = Math.max(0, ...allValues);
     const pad = (maxVRaw - minVRaw) * 0.1 || 1;
@@ -132,7 +124,7 @@ export default function MoneyOverTimeChart({ records }: { records: DropRecord[] 
   const { x, y, minV, maxV } = scales;
   const yTicks = niceTicks(minV, maxV, 4);
 
-  const pathFor = (key: 'revenue' | 'cost' | 'profit') =>
+  const pathFor = (key: 'revenue') =>
     points.map((p, i) => `${i === 0 ? 'M' : 'L'} ${x(p.t)} ${y(p[key])}`).join(' ');
 
   const last = points[points.length - 1];
