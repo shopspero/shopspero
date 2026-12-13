@@ -3,6 +3,7 @@
  * so the list page never loads MDX and next build succeeds.
  */
 
+import Heirs from '@/app/(external)/designs/descriptions/heirs.mdx';
 import BornAgain from '@/app/(external)/designs/descriptions/born-again.mdx';
 import Abide from '@/app/(external)/designs/descriptions/abide.mdx';
 import Calling from '@/app/(external)/designs/descriptions/the-calling.mdx';
@@ -26,6 +27,7 @@ import type { ReactNode } from 'react';
 
 /** Design id → component name (all strings). */
 const descriptionIdToComponentName: Record<string, string> = {
+  heirs: 'Heirs',
   'born-again': 'BornAgain',
   'god-is-love': 'GodIsLove',
   'lux-aeterna': 'LuxAeterna',
@@ -46,6 +48,7 @@ const descriptionIdToComponentName: Record<string, string> = {
 };
 
 const componentByName: Record<string, ReactNode> = {
+  Heirs: <Heirs />,
   BornAgain: <BornAgain />,
   GodIsLove: <GodIsLove />,
   LuxAeterna: <LuxAeterna />,

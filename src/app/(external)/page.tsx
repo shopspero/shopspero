@@ -15,13 +15,22 @@ interface DropPreview {
 // Keep the homepage to three featured designs: one wide and two tall.
 const drops: [DropPreview, DropPreview, DropPreview] = [
   {
+    id: 'heirs',
+    imagePath: '/images/home/heirs/heirs-cover.webp',
+    altText: 'HEIRS zip-up release cover',
+    header: 'HEIRS',
+    verse: 'Heirs with Christ',
+    href: '/designs/heirs',
+    size: 'wide',
+  },
+  {
     id: 'born-again',
     imagePath: '/images/designs/born-again-1.jpg',
     altText: 'Born Again burgundy hoodies, front and back, on a staircase',
     header: 'Born Again',
     verse: 'John 3:3',
     href: '/designs/born-again',
-    size: 'wide',
+    size: 'tall',
   },
   {
     id: 'god-is-love',
@@ -32,25 +41,17 @@ const drops: [DropPreview, DropPreview, DropPreview] = [
     href: '/designs/god-is-love',
     size: 'tall',
   },
-  {
-    id: 'lux-aeterna',
-    imagePath: '/images/designs/lux-aeterna-7.jpg',
-    altText: 'Lux Aeterna drop',
-    header: 'Lux Aeterna',
-    verse: 'Isaiah 60',
-    href: '/designs/lux-aeterna',
-    size: 'tall',
-  },
 ];
 
 export default function Page() {
+  const featuredDrop = drops[0];
   return (
     <div className="home-page">
       {/* Hero */}
       <section className="home-hero">
         <Image
-          src="/images/designs/born-again-1.jpg"
-          alt="Born Again burgundy hoodies, showing the front and back design on a staircase"
+          src={featuredDrop.imagePath}
+          alt={featuredDrop.altText}
           fill
           priority
           sizes="100vw"
@@ -58,9 +59,9 @@ export default function Page() {
         />
         <div className="home-hero-overlay" />
         <div className="home-hero-content">
-          <h1 className="home-hero-title">Born Again</h1>
-          <p className="home-hero-verse">John 3:3</p>
-          <Link href="/designs/born-again" className="home-hero-cta">
+          <h1 className="home-hero-title">{featuredDrop.header}</h1>
+          <p className="home-hero-verse">{featuredDrop.verse}</p>
+          <Link href={featuredDrop.href} className="home-hero-cta">
             Explore the Design
           </Link>
         </div>
@@ -74,8 +75,9 @@ export default function Page() {
       <section className="home-mission">
         <p className="eyebrow">Our Mission</p>
         <p className="home-mission-body">
-          Spero is a gospel-centered apparel project — clothing made to spark conversations
-          about hope, grace, and the love of Christ. Every design carries scripture.
+          Spero is a gospel-centered apparel project — clothing made to spark
+          conversations about hope, grace, and the love of Christ. Every design
+          carries scripture.
         </p>
         <Link href="/about-us" className="home-mission-link">
           Read the story
