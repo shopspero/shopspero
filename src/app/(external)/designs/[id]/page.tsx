@@ -6,7 +6,7 @@ import Link from 'next/link';
 import DesignCarousel from './DesignCarousel';
 import '../designs.css';
 
-const garmentTypes = ['Hoodie', 'T-Shirt', 'Crewneck', 'Sticker', 'Longsleeve'];
+const garmentTypes = ['Hoodie', 'T-Shirt', 'Crewneck', 'Sticker', 'Longsleeve', 'Zip-Up'];
 
 function parseDesignName(name: string): { title: string; subtitle: string; garment: string } {
   const words = name.split(' ');
@@ -107,7 +107,7 @@ export default async function Page({
     notFound();
   }
   const { title, subtitle, garment } = parseDesignName(design.name);
-  const [primary] = design.imgs;
+  const primary = design.coverImage ?? design.imgs[0];
   const specs = design.specs ?? getSpecs(garment, design.verse, design.colorway);
 
   const idx = designList.findIndex((d) => d.id === id);
